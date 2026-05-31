@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система заметок</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <!-- ===== Навигация ===== -->
+    <header id="header" class="header hidden">
+        <div class="header-inner">
+            <h1 class="logo">📝 Система заметок</h1>
+            <div class="header-right">
+                <span id="user-display" class="user-display"></span>
+                <button id="btn-logout" class="btn btn-sm btn-outline">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== Страница входа ===== -->
+    <section id="page-login" class="page auth-page">
+        <div class="auth-card">
+            <h2>Вход</h2>
+            <form id="form-login" autocomplete="off">
+                <div class="form-group">
+                    <label for="login-username">Логин</label>
+                    <input type="text" id="login-username" required minlength="3" placeholder="Введите логин">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Пароль</label>
+                    <input type="password" id="login-password" required minlength="4" placeholder="Введите пароль">
+                </div>
+                <div id="login-error" class="error-msg hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full">Войти</button>
+            </form>
+            <p class="auth-switch">Нет аккаунта? <a href="#" id="go-register">Зарегистрироваться</a></p>
+        </div>
+    </section>
+
+    <!-- ===== Страница регистрации ===== -->
+    <section id="page-register" class="page auth-page hidden">
+        <div class="auth-card">
+            <h2>Регистрация</h2>
+            <form id="form-register" autocomplete="off">
+                <div class="form-group">
+                    <label for="reg-username">Логин</label>
+                    <input type="text" id="reg-username" required minlength="3" placeholder="Придумайте логин">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Пароль</label>
+                    <input type="password" id="reg-password" required minlength="4" placeholder="Придумайте пароль">
+                </div>
+                <div id="register-error" class="error-msg hidden"></div>
+                <button type="submit" class="btn btn-primary btn-full">Зарегистрироваться</button>
+            </form>
+            <p class="auth-switch">Уже есть аккаунт? <a href="#" id="go-login">Войти</a></p>
+        </div>
+    </section>
+
+    <!-- ===== Главная страница (список заметок) ===== -->
+    <section id="page-notes" class="page hidden">
+        <div class="notes-layout">
+
+            <!-- Боковая панель: категории -->
+            <aside class="sidebar">
+                <h3>Категории</h3>
+                <ul id="category-list" class="category-list">
+                    <li class="category-item active" data-id="all">Все заметки</li>
+                </ul>
+                <div class="sidebar-actions">
+                    <input type="text" id="new-category-name" placeholder="Новая категория..." maxlength="100">
+                    <button id="btn-add-category" class="btn btn-sm btn-primary">+</button>
+                </div>
+            </aside>
+
+            <!-- Основное содержимое -->
+            <main class="main-content">
+                <div class="toolbar">
+                    <input type="text" id="search-input" class="search-input" placeholder="Поиск по заголовку и тексту...">
+                    <label class="group-toggle">
+                        <input type="checkbox" id="group-by-category">
+                        Группировать по категориям
+                    </label>
+                    <button id="btn-new-note" class="btn btn-primary">+ Новая заметка</button>
+                </div>
+                <div id="notes-container" class="notes-container">
+                    <p class="empty-msg">Загрузка...</p>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- ===== Полноэкранный редактор заметки ===== -->
+    <section id="page-editor" class="page hidden">
+        <div class="editor-layout">
+            <!-- Шапка редактора -->
+            <div class="editor-header">
+                <button id="editor-back" class="btn btn-outline btn-sm">← Назад</button>
+                <div class="editor-header-center">
+                    <select id="editor-category" class="editor-category-select">
+                        <option value="">Без категории</option>
+                    </select>
+                </div>
+                <div class="editor-header-right">
+                    <span id="editor-save-status" class="editor-save-status"></span>
+                    <button id="editor-save" class="btn btn-primary btn-sm">Сохранить</button>
+                </div>
+            </div>
+
+            <!-- Заголовок заметки -->
+            <div class="editor-title-wrap">
+                <input type="text" id="editor-title" class="editor-title-input" placeholder="Заголовок заметки" maxlength="200">
+            </div>
+
+            <!-- Панель форматирования -->
+            <div class="editor-toolbar">
+                <!-- Тип текста -->
+                <select id="tb-block-type" class="tb-select" title="Тип текста">
+                    <option value="p">Основной текст</option>
+                    <option value="h1">Название</option>
+                    <option value="h2">Заголовок</option>
+                    <option value="h3">Подзаголовок</option>
+                </select>
+
+                <span class="tb-divider"></span>
+
+                <!-- Размер шрифта -->
+                <select id="tb-font-size" class="tb-select tb-select-sm" title="Размер шрифта">
+                    <option value="">Размер</option>
+                    <option value="1">10</option>
+                    <option value="2">13</option>
+                    <option value="3">16</option>
+                    <option value="4">18</option>
+                    <option value="5">24</option>
+                    <option value="6">32</option>
+                    <option value="7">48</option>
+                </select>
+
+                <span class="tb-divider"></span>
+
+                <!-- Базовое форматирование -->
+                <button class="tb-btn" data-cmd="bold" title="Жирный (Ctrl+B)"><b>Ж</b></button>
+                <button class="tb-btn" data-cmd="italic" title="Курсив (Ctrl+I)"><i>К</i></button>
+                <button class="tb-btn" data-cmd="underline" title="Подчёркнутый (Ctrl+U)"><u>Ч</u></button>
+                <button class="tb-btn" data-cmd="strikeThrough" title="Зачёркнутый"><s>S</s></button>
+
+                <span class="tb-divider"></span>
+
+                <!-- Цвет текста (split-кнопка как в Word) -->
+                <div class="tb-split-color" id="tb-text-color-split">
+                    <button class="tb-split-main" id="tb-text-color-btn" title="Цвет текста">
+                        <span class="tb-color-letter">А</span>
+                        <span class="tb-color-bar" style="background:#000000"></span>
+                    </button>
+                    <button class="tb-split-arrow" id="tb-text-color-arrow" title="Выбрать цвет текста">▾</button>
+                    <div class="tb-palette" id="tb-text-palette"></div>
+                </div>
+                <!-- Цвет выделения (split-кнопка как в Word) -->
+                <div class="tb-split-color" id="tb-bg-color-split">
+                    <button class="tb-split-main" id="tb-bg-color-btn" title="Выделить цветом">
+                        <span class="tb-color-letter">🖌</span>
+                        <span class="tb-color-bar" style="background:#ffff00"></span>
+                    </button>
+                    <button class="tb-split-arrow" id="tb-bg-color-arrow" title="Выбрать цвет выделения">▾</button>
+                    <div class="tb-palette" id="tb-bg-palette"></div>
+                </div>
+
+                <span class="tb-divider"></span>
+
+                <!-- Выравнивание -->
+                <button class="tb-btn" data-cmd="justifyLeft" title="По левому краю">⫷</button>
+                <button class="tb-btn" data-cmd="justifyCenter" title="По центру">⫿</button>
+                <button class="tb-btn" data-cmd="justifyRight" title="По правому краю">⫸</button>
+
+                <span class="tb-divider"></span>
+
+                <!-- Списки -->
+                <button class="tb-btn" data-cmd="insertUnorderedList" title="Маркированный список">•≡</button>
+                <button class="tb-btn" data-cmd="insertOrderedList" title="Нумерованный список">1≡</button>
+                <button class="tb-btn" id="tb-checklist" title="Чеклист (чекбоксы)">☑</button>
+
+                <span class="tb-divider"></span>
+
+                <!-- Отступы -->
+                <button class="tb-btn" data-cmd="outdent" title="Уменьшить отступ">⇤</button>
+                <button class="tb-btn" data-cmd="indent" title="Увеличить отступ">⇥</button>
+
+                <span class="tb-divider"></span>
+
+                <!-- Прочее -->
+                <button class="tb-btn" data-cmd="removeFormat" title="Убрать форматирование">✕</button>
+                <button class="tb-btn" id="tb-hr" title="Горизонтальная линия">―</button>
+            </div>
+
+            <!-- Область редактирования -->
+            <div id="editor-content" class="editor-content" contenteditable="true" spellcheck="true"></div>
+        </div>
+    </section>
+
+    <!-- ===== Модальное окно подтверждения удаления ===== -->
+    <div id="confirm-overlay" class="modal-overlay hidden">
+        <div class="modal modal-sm">
+            <h3>Удалить заметку?</h3>
+            <p>Это действие нельзя отменить.</p>
+            <div class="modal-actions">
+                <button id="confirm-cancel" class="btn btn-outline">Отмена</button>
+                <button id="confirm-delete" class="btn btn-danger">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
